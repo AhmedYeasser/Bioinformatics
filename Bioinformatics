@@ -1,0 +1,27 @@
+wt_seq <- "ATGCGTACGGT"
+mut_seq <- "ATGCCTACGGT"
+matches <- sum(strsplit(wt_seq, "")[[1]] == strsplit(mut_seq, "")[[1]])
+similarity <- matches / nchar(wt_seq)
+similarity
+
+set.seed(123)
+counts <- matrix(sample(1:20, 48, replace = TRUE), nrow = 12)
+
+counts[3,1] <- NA
+counts[8,4] <- NA
+row_sums <- rowSums(counts, na.rm = TRUE)
+counts <- counts[row_sums > 10, ]
+
+
+for(i in 1:nrow(counts)){
+  counts[i, is.na(counts[i, ])] <- mean(counts[i, ], na.rm = TRUE)
+}
+
+
+lib_size <- colSums(counts)
+cpm <- t( t(counts) / lib_size ) * 1e6
+log_data <- log2(cpm + 1)
+scaled_data <- t(scale(t(log_data)))
+par(mfrow = c(1,2))
+boxplot(counts, main = "Raw Data")
+boxplot(scaled_data, main = "Processed Data")
